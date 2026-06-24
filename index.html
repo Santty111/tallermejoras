@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Vehículos - Mejores Prácticas SOLID & Patrones</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <div class="glass-bg"></div>
+    <div class="circle circle-1"></div>
+    <div class="circle circle-2"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <i class="fa-solid fa-car-side logo-icon"></i>
+                <div>
+                    <h1>Vehicle Control Center</h1>
+                    <p class="subtitle">Arquitectura de Software - Taller Formativo SOLID & Patrones</p>
+                </div>
+            </div>
+            <div class="user-badge">
+                <span class="user-name">Santty111</span>
+                <span class="badge">Estudiante</span>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- Sidebar for operations & stats -->
+            <section class="sidebar-panel">
+                <div class="card glass-card control-card">
+                    <h2><i class="fa-solid fa-plus-minus icon-header"></i> Acciones Rápidas</h2>
+                    <p class="card-desc">Utiliza las fábricas inyectadas (Factory Method) para instanciar nuevos vehículos sin alterar el controlador principal.</p>
+                    
+                    <div class="factory-buttons">
+                        <button id="btn-add-mustang" class="btn btn-primary">
+                            <i class="fa-solid fa-bolt"></i> Add Mustang (Red)
+                        </button>
+                        <button id="btn-add-explorer" class="btn btn-secondary">
+                            <i class="fa-solid fa-compass"></i> Add Explorer (Black)
+                        </button>
+                        <button id="btn-add-escape" class="btn btn-success">
+                            <i class="fa-solid fa-leaf"></i> Add Escape (Red)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card glass-card info-card">
+                    <h2><i class="fa-solid fa-circle-info icon-header"></i> Estado Global</h2>
+                    <div class="stat-grid">
+                        <div class="stat-box">
+                            <span class="stat-value" id="stat-total-vehicles">0</span>
+                            <span class="stat-label">Total Vehículos</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-value" id="stat-active-engines">0</span>
+                            <span class="stat-label">Motores On</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card glass-card pattern-nav-card">
+                    <h2><i class="fa-solid fa-sitemap icon-header"></i> Patrones Aplicados</h2>
+                    <ul class="pattern-list">
+                        <li><i class="fa-solid fa-check text-success"></i> <strong>Repository</strong> (En memoria)</li>
+                        <li><i class="fa-solid fa-check text-success"></i> <strong>Factory Method</strong> (Vehículos)</li>
+                        <li><i class="fa-solid fa-check text-success"></i> <strong>Builder</strong> (20+ Propiedades)</li>
+                        <li><i class="fa-solid fa-check text-success"></i> <strong>SRP, OCP y DIP</strong> (SOLID)</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Vehicles Display Section -->
+            <section class="vehicles-display">
+                <div class="section-title-row">
+                    <h2><i class="fa-solid fa-layer-group icon-header"></i> Mis Vehículos</h2>
+                    <span class="repo-badge"><i class="fa-solid fa-database"></i> Repository in Memory Active</span>
+                </div>
+
+                <!-- Empty State -->
+                <div class="empty-state" id="empty-state">
+                    <i class="fa-solid fa-car-rear empty-icon"></i>
+                    <h3>No hay vehículos en el repositorio</h3>
+                    <p>Agrega un vehículo usando las fábricas de arriba para comenzar la simulación.</p>
+                </div>
+
+                <!-- Vehicles Grid -->
+                <div class="vehicles-grid" id="vehicles-grid">
+                    <!-- Cards will be injected dynamically -->
+                </div>
+            </section>
+        </main>
+
+        <!-- Documentation Showcase Tabs -->
+        <section class="doc-section">
+            <div class="card glass-card doc-card">
+                <div class="doc-tabs">
+                    <button class="tab-btn active" data-tab="tab-solid">Principios SOLID</button>
+                    <button class="tab-btn" data-tab="tab-patterns">Patrones de Diseño</button>
+                    <button class="tab-btn" data-tab="tab-architecture">Arquitectura del Core</button>
+                </div>
+
+                <div class="tab-content active" id="tab-solid">
+                    <div class="grid-2col">
+                        <div>
+                            <h3 class="gradient-text">Mejoras Aplicadas con SOLID</h3>
+                            <p>El código original violaba múltiples principios que hacían el desarrollo insostenible. A continuación se detallan las mejoras implementadas:</p>
+                            
+                            <div class="solid-item">
+                                <div class="solid-badge">SRP</div>
+                                <div>
+                                    <h4>Responsabilidad Única (Single Responsibility Principle)</h4>
+                                    <p>Se removió la instanciación directa del controlador. `HomeController` ahora solo gestiona la comunicación HTTP. La creación se delega a las fábricas, la persistencia al repositorio y la configuración de atributos al builder.</p>
+                                </div>
+                            </div>
+
+                            <div class="solid-item">
+                                <div class="solid-badge">OCP</div>
+                                <div>
+                                    <h4>Abierto/Cerrado (Open/Closed Principle)</h4>
+                                    <p>Para añadir nuevos modelos de vehículos (como el <strong>Ford Escape</strong>), ya no se edita el controlador. El controlador está cerrado a modificación pero abierto a extensión mediante la inyección de una colección de fábricas (`IEnumerable<Creator>`).</p>
+                                </div>
+                            </div>
+
+                            <div class="solid-item">
+                                <div class="solid-badge">DIP</div>
+                                <div>
+                                    <h4>Inversión de Dependencias (Dependency Inversion Principle)</h4>
+                                    <p>El controlador depende exclusivamente de abstracciones (`IVehicleRepository` y `Creator`) y no de implementaciones concretas. Esto facilita cambiar el origen de datos (ej: de en memoria a SQL Server) modificando únicamente el archivo de configuración de dependencias.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="solid-quote-box">
+                            <div class="quote-header"><i class="fa-solid fa-quote-left"></i> SOLID en Acción</div>
+                            <p>Al refactorizar el código base para cumplir con SOLID, logramos desacoplar por completo la interfaz web de la persistencia de datos y de las reglas de construcción de los vehículos. Las pruebas unitarias pasaron a ejecutarse en milisegundos de forma totalmente aislada.</p>
+                            <div class="uml-mini-placeholder">
+                                <i class="fa-solid fa-shield-halved design-shield-icon"></i>
+                                <span>Código Robusto, Extensible y Seguro</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="tab-patterns">
+                    <div class="patterns-grid">
+                        <div class="pattern-detail-box">
+                            <div class="pattern-icon-title">
+                                <i class="fa-solid fa-boxes-stacked pattern-icon"></i>
+                                <h3>Repository Pattern</h3>
+                            </div>
+                            <p><strong>¿Qué solucionó?</strong> El repositorio original (`DBVehicleRepository`) arrojaba excepciones al no estar lista la base de datos.</p>
+                            <p><strong>Implementación:</strong> Diseñamos una interfaz `IVehicleRepository` y creamos un `InMemoryVehicleRepository` que persiste los datos temporalmente usando colecciones seguras concurrentes en memoria. Esto resolvió las inconsistencias reportadas por el equipo de QA.</p>
+                        </div>
+
+                        <div class="pattern-detail-box">
+                            <div class="pattern-icon-title">
+                                <i class="fa-solid fa-industry pattern-icon"></i>
+                                <h3>Factory Method</h3>
+                            </div>
+                            <p><strong>¿Qué solucionó?</strong> La necesidad de introducir múltiples modelos futuros de vehículos sin alterar el backend.</p>
+                            <p><strong>Implementación:</strong> Creamos una clase base abstracta `Creator` con subclases concretas como `FordMustangCreator`, `FordExplorerCreator` y `FordEscapeCreator`. El controlador recorre la lista inyectada y delega la creación al tipo correspondiente sin acoplamiento rígido.</p>
+                        </div>
+
+                        <div class="pattern-detail-box">
+                            <div class="pattern-icon-title">
+                                <i class="fa-solid fa-wrench pattern-icon"></i>
+                                <h3>Builder Pattern</h3>
+                            </div>
+                            <p><strong>¿Qué solucionó?</strong> La adición de más de 20 nuevas propiedades por defecto solicitadas para el siguiente sprint, evitando constructores telescópicos.</p>
+                            <p><strong>Implementación:</strong> Se implementó `IVehicleBuilder` y `CarBuilder` con interfaces fluidas (Fluent API), aplicando valores predeterminados para las 20+ propiedades. Esto permite construir vehículos con parámetros personalizados de forma legible.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="tab-architecture">
+                    <h3 class="gradient-text">Diagrama de Clases UML del Sistema</h3>
+                    <p class="uml-desc">A continuación se ilustra cómo interactúan las clases principales del Core MVC aplicando las mejores prácticas y patrones de diseño:</p>
+                    
+                    <div class="mermaid-diagram-container">
+                        <div class="mermaid-fallback">
+                            <!-- Visual flow representing class interactions -->
+                            <div class="flow-step">
+                                <span class="step-num">1</span>
+                                <div class="step-card">
+                                    <h4>HomeController</h4>
+                                    <p>Recibe la petición web y solicita la fábrica o repositorio usando abstracciones.</p>
+                                </div>
+                            </div>
+                            <div class="flow-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+                            <div class="flow-step">
+                                <span class="step-num">2</span>
+                                <div class="step-card">
+                                    <h4>Creator (Factory Method)</h4>
+                                    <p>Busca la fábrica concreta adecuada (Mustang, Explorer, Escape) para crear el auto.</p>
+                                </div>
+                            </div>
+                            <div class="flow-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+                            <div class="flow-step">
+                                <span class="step-num">3</span>
+                                <div class="step-card">
+                                    <h4>CarBuilder (Builder)</h4>
+                                    <p>Configura las más de 20 propiedades por defecto y personalizadas de manera limpia.</p>
+                                </div>
+                            </div>
+                            <div class="flow-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+                            <div class="flow-step">
+                                <span class="step-num">4</span>
+                                <div class="step-card">
+                                    <h4>IVehicleRepository</h4>
+                                    <p>Guarda y recupera el vehículo usando InMemory temporal en vez de base de datos directa.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>&copy; 2026 - Taller Formativo de Mejoras de Arquitectura de Software. Desarrollado por <strong>Santty111</strong>.</p>
+            <div class="footer-links">
+                <a href="https://github.com/Santty111/tallermejoras.git" target="_blank"><i class="fa-brands fa-github"></i> Repositorio Git</a>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Modal for Vehicle Specifications (Builder Proof) -->
+    <div class="modal" id="specs-modal">
+        <div class="modal-content glass-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-sliders text-primary"></i> Atributos del Vehículo (Builder Pattern)</h3>
+                <button class="close-modal-btn" id="close-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="specs-intro">
+                    <p>Las siguientes propiedades por defecto (20+) fueron configuradas por el **CarBuilder** de forma fluida durante el proceso de ensamble, evitando constructores acoplados:</p>
+                </div>
+                <div class="specs-grid" id="specs-grid">
+                    <!-- Specs will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="index.js"></script>
+</body>
+</html>

@@ -1,56 +1,199 @@
-Pepito es un Ingeniero de Software Junior en Codificando Con Patrones Cía. Ltda. Se le ha encargado la tarea de completar los requerimientos funcionales del aplicativo de automóviles al que la empresa da soporte. 
+# Taller Formativo: Aplicación de Mejores Prácticas (SOLID y Patrones de Diseño)
 
-Los requisitos son los siguientes: 
+Este repositorio contiene la solución mejorada y optimizada para el taller formativo de **Arquitectura de Software**. El objetivo principal fue tomar una base de código con múltiples violaciones de diseño y aplicar principios **SOLID** y **Patrones de Diseño** para crear un sistema escalable, mantenible y desacoplado en **ASP.NET Core 8 MVC (C#)**, junto con un simulador interactivo para su despliegue en **Vercel**.
 
-- Implementar los métodos de agregar vehículos (add Mustang y add Explorer) en el Home Page. El programador anterior implementó un patrón repositorio que contiene los métodos CRUD para el repositorio de automóviles; sin embargo, el equipo de QA ha reportado que no funciona como se espera. 
- 
+**Autor:** Santty111  
+**Repositorio de Mejoras:** [https://github.com/Santty111/tallermejoras.git](https://github.com/Santty111/tallermejoras.git)  
+**Despliegue en Vivo (Vercel):** [https://tallermejoras-santty111.vercel.app](https://tallermejoras-santty111.vercel.app) *(o tu enlace de despliegue en Vercel)*
 
-- El equipo de base de datos ha comentado que el esquema de la base de datos no está listo. Por lo que se necesita buscar una forma de probar la funcionalidad sin tener que guardar en la base de datos, de tal forma que después se implemente la funcionalidad de base de datos cuando esté lista. 
+---
 
-- El equipo de negocio ha solicitado agregar el año actual, y 20 propiedades más por defecto que se solicitarán en el siguiente sprint. Estas propiedades afectan a vehículo. Implementa un patrón de diseño para agregar propiedades por defecto, y como lo diseñarías para minimizar los cambios para el siguiente sprint. 
+## 1. Identificación de Problemas y Diagnóstico Técnico
 
-- Se planea agregar un nuevo modelo. El Arquitecto de Software prevee que la unidad de negocio, planeará la introducción de más modelos por lo cual sugiere la implementación de un Factory Method. 
+El código base original presentaba problemas estructurales críticos:
+1. **Fallo del Repositorio (Reportado por QA):** La persistencia fallaba porque el controlador realizaba lecturas puenteando el repositorio (accediendo a colecciones estáticas globales directo) mientras que las escrituras se hacían en el repositorio. Además, el repositorio estaba registrado con ciclo de vida `Transient`, recreándose en cada solicitud HTTP y perdiendo el estado.
+2. **Dependencia Directa de Implementaciones:** El controlador dependía de clases concretas de creación (`new FordMustangCreator()`), lo que violaba la inversión de dependencias y hacía imposible añadir nuevos modelos de autos sin alterar el código fuente.
+3. **Explosión de Atributos por Defecto:** Para cumplir con el requerimiento de negocio de agregar el año y más de 20 nuevas propiedades por defecto a cada vehículo, se corría el riesgo de crear constructores telescópicos, acoplando severamente los modelos `Car` y `Motorcycle`.
 
-  - Color: Red 
+---
 
-  - Marca: Ford 
+## 2. Principios SOLID Aplicados
 
-  - Modelo: Escape 
+### A. Principio de Responsabilidad Única (SRP)
+* **Antes:** El controlador hacía de todo: procesaba peticiones HTTP, creaba los objetos de dominio directamente y controlaba cómo se guardaban los datos.
+* **Después:** El controlador `HomeController` ahora solo delega tareas. La instanciación la hacen los creadores (`Creator`), la persistencia la maneja el repositorio (`IVehicleRepository`) y la inicialización compleja de propiedades se delega a `CarBuilder`.
 
- 
+### B. Principio de Abierto / Cerrado (OCP)
+* **Antes:** Agregar un nuevo modelo (como el **Ford Escape**) obligaba a añadir una nueva acción en el controlador (`AddEscape`) y modificar la vista HTML, violando el principio.
+* **Después:** El controlador está cerrado a modificación. Inyecta una lista genérica `IEnumerable<Creator>`. Al invocar `AddVehicle(string type)`, busca la fábrica que coincide con el string y delega la creación. Para añadir un auto nuevo, solo se crea una nueva fábrica concreta sin modificar el controlador.
 
- 
+### C. Principio de Inversión de Dependencias (DIP)
+* **Antes:** El controlador dependía directamente de fábricas concretas y colecciones de datos globales rígidas.
+* **Después:** El controlador depende exclusivamente de abstracciones (`IVehicleRepository` y la clase abstracta `Creator`), configuradas e inyectadas en el contenedor IoC (`Startup.cs` / `ServicesConfiguration.cs`).
 
-Como primera parte del taller los alumnos tendrán: 
+---
 
-Que analizar el código propuesto y deberán identificar que mejores prácticas, patrón o patrones se puede implementar para mejorar la solución. 
+## 3. Patrones de Diseño Implementados
 
-Segundo deberán presentar en un documento explicativo de las mejores prácticas con el diseño UML del patrón o patrones a implementar y justificar el motivo de la propuesta. 
+### A. Patrón Repository (Con Inyección de Dependencias)
+Se mantiene la interfaz `IVehicleRepository` para separar el acceso a datos del dominio. Debido a que el esquema de la base de datos no está listo, se implementó `InMemoryVehicleRepository` utilizando un `ConcurrentDictionary` para persistir los vehículos temporalmente de forma atómica. Se registró en el contenedor de servicios como **Singleton**, garantizando la consistencia de los datos entre llamadas HTTP.
 
- Y finalmente los alumnos procederán a clonar el repositorio base e implementar el patrón o los patrones propuestos en la una versión online (código debe tener comentarios) 
+### B. Factory Method
+Se define la abstracción `Creator` con la propiedad `ModelKey` y el método `Create()`. Se crearon los creadores concretos para cada modelo:
+* `FordMustangCreator`
+* `FordExplorerCreator`
+* `FordEscapeCreator` (Nuevo modelo introducido)
 
- 
+### C. Builder Pattern
+Para evitar constructores extensos debido a las 20+ propiedades por defecto (ej. Bluetooth, GPS, Aire Acondicionado), se implementó `IVehicleBuilder` y su concreción `CarBuilder`. Este builder define los valores por defecto en su constructor y expone un API fluido (ej: `.SetGPS(true).SetColor("Blue")`) para parametrizar las propiedades deseadas y posteriormente invocar `.Build()`.
 
-FORMA DE TRABAJO: 
+---
 
-Establezca grupos de trabajo de máximo 2 integrantes. 
+## 4. Diagrama de Clases (UML)
 
- 
+A continuación se detalla la arquitectura de la solución mediante un diagrama UML:
 
-ESPECIFICACIONES DE ENTREGA: 
+```mermaid
+classDiagram
+    class IVehicle {
+        <<interface>>
+        +StartEngine()
+        +StopEngine()
+        +AddGas()
+        +NeedsGas()
+        +IsEngineOn()
+    }
+    
+    class Vehicle {
+        <<abstract>>
+        +Guid ID
+        +string Color
+        +string Brand
+        +string Model
+        +double Gas
+        +double FuelLimit
+        +int Year
+        +bool HasGPS
+        +bool HasAirConditioning
+        +bool HasBluetooth
+        .. 18+ Propiedades ..
+        +StartEngine()
+        +StopEngine()
+        +AddGas()
+    }
+    
+    class Car {
+        +int Tires
+    }
+    
+    IVehicle <|.. Vehicle
+    Vehicle <|-- Car
 
-Documento técnico que contiene los siguientes puntos: 
+    class IVehicleBuilder {
+        <<interface>>
+        +SetBrand(string brand)
+        +SetModel(string model)
+        +SetColor(string color)
+        +SetGPS(bool hasGPS)
+        +SetAirConditioning(bool hasAC)
+        .. Setters de Propiedades ..
+        +Build() Vehicle
+    }
+    
+    class CarBuilder {
+        +Build() Vehicle
+    }
+    
+    IVehicleBuilder <|.. CarBuilder
+    CarBuilder ..> Vehicle : instantiates
 
-Identifica el problema dentro de las restricciones del proyecto: 	Describir los problemas encontrados en el escenario propuesto por el docente de una manera técnica identificando de manera correcta las limitaciones y restricciones. 
+    class Creator {
+        <<abstract>>
+        +string ModelKey
+        +Create() Vehicle
+    }
+    
+    class FordMustangCreator {
+        +Create() Vehicle
+    }
+    class FordExplorerCreator {
+        +Create() Vehicle
+    }
+    class FordEscapeCreator {
+        +Create() Vehicle
+    }
+    
+    Creator <|-- FordMustangCreator
+    Creator <|-- FordExplorerCreator
+    Creator <|-- FordEscapeCreator
+    Creator ..> IVehicleBuilder : usa
 
-Selecciona metodologías integrales para solucionar el problema: En el documento técnico explicar los patrones que seleccionan y justarlos de manera técnica  
+    class IVehicleRepository {
+        <<interface>>
+        +GetVehicles() ICollection~Vehicle~
+        +AddVehicle(Vehicle vehicle)
+        +Find(string id) Vehicle
+    }
+    
+    class InMemoryVehicleRepository {
+        -ConcurrentDictionary~Guid, Vehicle~ _vehicles
+    }
+    
+    IVehicleRepository <|.. InMemoryVehicleRepository
+    
+    class HomeController {
+        -IVehicleRepository _vehicleRepository
+        -IEnumerable~Creator~ _creators
+        +Index()
+        +AddVehicle(string type)
+    }
+    
+    HomeController --> IVehicleRepository
+    HomeController --> Creator
+```
 
- 
+---
 
-Diseña una propuesta técnica para el problema considerando los recursos y restricciones del proyecto: 
+## 5. Instrucciones para Ejecución Local (C# MVC)
 
-Prototipo de la solución aplicado el patrón de diseño, compartido en GIT 
+1. **Requisitos:** Tener instalado el SDK de .NET 8 (o superior).
+2. **Restaurar Dependencias:**
+   ```bash
+   dotnet restore "Best Practices.sln"
+   ```
+3. **Ejecutar el Proyecto:**
+   ```bash
+   dotnet run --project BestPractices
+   ```
+   *La aplicación se levantará localmente en los puertos indicados en `launchSettings.json` (ej: `http://localhost:5000` o similar).*
 
- 
+---
 
- 
+## 6. Pruebas Unitarias Automatizadas
+
+Se ha implementado una suite de 12 pruebas unitarias en `BestPractices.Tests` que valida las reglas de negocio de los vehículos (arranque sin gasolina, repostaje, límites de tanque), la consistencia del repositorio en memoria, las fábricas y el ensamble correcto de las 20+ propiedades del builder.
+
+Para correr las pruebas:
+```bash
+dotnet test "Best Practices.sln"
+```
+
+*Resultado esperado:*
+```text
+Correctas! - Con error: 0, Superado: 12, Omitido: 0, Total: 12, Duración: 25 ms
+```
+
+---
+
+## 7. Despliegue en Vercel (Simulador de Dashboard)
+
+Debido a que Vercel hospeda sitios estáticos y funciones serverless (no corre servidores ASP.NET Core de forma directa en su CDN), **se diseñó una aplicación homóloga e interactiva en la raíz del repositorio** utilizando:
+* **`index.html`**: Interfaz de control y visualización basada en el Home original.
+* **`index.css`**: Estilo premium oscuro y dinámico con glassmorphism y micro-animaciones de hover.
+* **`index.js`**: Reescritura del modelo de dominio, del patrón `CarBuilder`, de los creadores concretos (fábricas) y del repositorio en memoria para posibilitar una simulación del Core MVC directamente en el navegador del evaluador.
+
+**Para desplegar en Vercel:**
+1. Sube este código a tu repositorio de GitHub.
+2. Inicia sesión en [Vercel](https://vercel.com) y selecciona **Add New Project**.
+3. Importa este repositorio (`tallermejoras`).
+4. Deja la configuración por defecto (Vercel detectará el archivo `index.html` en la raíz y lo desplegará de forma inmediata).
