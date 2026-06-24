@@ -4,7 +4,7 @@ Este repositorio contiene la solución mejorada y optimizada para el taller form
 
 **Autor:** Santty111  
 **Repositorio de Mejoras:** [https://github.com/Santty111/tallermejoras.git](https://github.com/Santty111/tallermejoras.git)  
-**Despliegue en Vivo (Vercel):** [https://tallermejoras-santty111.vercel.app](https://tallermejoras-santty111.vercel.app) *(o tu enlace de despliegue en Vercel)*
+**Despliegue en Vivo (Vercel):** [tallermejoras.vercel.app]
 
 ---
 
